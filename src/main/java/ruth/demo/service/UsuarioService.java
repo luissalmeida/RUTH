@@ -65,12 +65,12 @@ public class UsuarioService {
     // Regra de Negócio RN-002: Preço adaptado ao perfil de benefício
     public BigDecimal calcularValorTicket(String beneficio) {
         if (beneficio == null) {
-            return new BigDecimal("14.00");
+            return new BigDecimal("24.00");
         }
         return switch (beneficio.toUpperCase()) {
-            case "PRAE" -> new BigDecimal("0.00");
-            case "SUBSIDIO_50" -> new BigDecimal("7.00");
-            default -> new BigDecimal("14.00"); // EXTERNO
+            case "PRAE" -> new BigDecimal("2.00");
+            case "SUBSIDIO_50" -> new BigDecimal("12.00");
+            default -> new BigDecimal("24.00"); // EXTERNO
         };
     }
 
