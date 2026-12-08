@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUTH — Restaurante Universitário: Ticket Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="presentation-layout">
+
+        <!-- SMARTPHONE CENTRALIZADO -->
+        <div class="phone-wrapper">
+            <div class="phone-chassis">
+                <!-- Ilha Dinâmica -->
+                <div class="phone-island"></div>
+
+                <!-- Barra de Status (clicar em Wi-Fi alterna Online/Offline discretamente) -->
+                <div class="phone-statusbar" id="phone-statusbar">
+                    <span class="sb-time">9:41</span>
+                    <div class="sb-icons">
+                        <button type="button" id="sb-net-label" class="sb-net-pill" onclick="alternarModoOffline()" title="Clique para alternar Online/Offline">Wi-Fi</button>
+                        <svg width="15" height="11" viewBox="0 0 16 11" fill="currentColor" aria-hidden="true">
+                            <rect x="0" y="6" width="2.5" height="5" rx="0.8"/>
+                            <rect x="4" y="4" width="2.5" height="7" rx="0.8"/>
+                            <rect x="8" y="2" width="2.5" height="9" rx="0.8"/>
+                            <rect x="12" y="0" width="2.5" height="11" rx="0.8"/>
+                        </svg>
+                        <div class="sb-battery"><div class="sb-battery-fill"></div></div>
+                    </div>
+                </div>
+
+                <!-- Toast interno do App -->
+                <div id="phone-toast" class="phone-toast hidden"></div>
+
+                <!-- Área das Telas -->
+                <div class="phone-screen" id="phone-screen">
+
+                    <!-- TELA 1: SPLASH / BOAS-VINDAS -->
+                    <section id="screen-splash" class="app-screen splash-screen">
+                        <div class="splash-center">
+                            <svg class="brand-ticket-logo" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" aria-label="RU Ticket Hub">
+                                <path d="M24,12 H336 A16,16 0 0 0 352,28 V42 A10,10 0 0 0 352,62 V74 A10,10 0 0 0 352,94 V106 A10,10 0 0 0 352,126 V138 A10,10 0 0 0 352,158 V172 A16,16 0 0 0 336,188 H24 A16,16 0 0 0 8,172 V158 A10,10 0 0 0 8,138 V126 A10,10 0 0 0 8,106 V94 A10,10 0 0 0 8,74 V62 A10,10 0 0 0 8,42 V28 A16,16 0 0 0 24,12 Z" fill="#FFFFFF"/>
+                                <g fill="#FF7B00">
+                                    <path d="M108,34 C143,34 171,62 171,97 C171,99 170.8,101 170.5,103 L161,100 C161.3,99 161.5,98 161.5,97 C161.5,67.5 137.5,43.5 108,43.5 C83,43.5 62,60.5 56,83.5 L125,83.5 L125,75 L155,75 L155,78.5 L133,78.5 L133,82.5 L155,82.5 L155,86 L133,86 L133,90 L155,90 L155,93.5 L125,93.5 L125,88.5 L46,88.5 C45.2,85 45,81 45,77 C45,53 73,34 108,34 Z"/>
+                                    <path d="M72,66 C81,55 94,49 109,49 C124,49 137,55 146,66 L139,71 C132,62 121,57 109,57 C97,57 86,62 79,71 Z"/>
+                                    <path d="M46,105 C50,137 76,161 108,161 C142,161 169,135 171,102 L110,102 L110,109 L160,109 C155,134 134,151.5 108,151.5 C81,151.5 59,132 55.5,106 Z"/>
+                                    <ellipse cx="83" cy="112" rx="22" ry="11.5"/>
+                                    <path d="M77,132 C86,140 97,144 109,144 C122,144 134,139 143,130 L136,124 C129,131 119,135 109,135 C99,135 90,132 83,126 Z"/>
+                                    <text x="188" y="114" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="64" letter-spacing="-2">RU</text>
+                                    <text x="189" y="138" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="18.5" letter-spacing="0.5">TICKET HUB</text>
+                                </g>
+                            </svg>
+                            <p class="splash-subtitle">Restaurante Universitário • UESB</p>
+                        </div>
+
+                        <div class="splash-actions">
+                            <button class="btn-white" onclick="irParaTela('login')">Entrar</button>
+                            <button class="btn-white-outline" onclick="irParaTela('cadastro')">Cadastrar</button>
+                            <button class="btn-link-white" onclick="irParaTela('cardapio')">Ver cardápio do dia</button>
+                        </div>
+                    </section>
+
+                    <!-- TELA 2: ENTRAR / LOGIN -->
+                    <section id="screen-login" class="app-screen hidden">
+                        <div class="top-nav-simple">
+                            <button class="icon-btn" onclick="irParaTela('splash')" aria-label="Voltar">←</button>
+                            <span>Acesso</span>
+                            <span class="nav-spacer"></span>
+                        </div>
+
+                        <div class="auth-body">
+                            <h1 class="figma-title">Entrar</h1>
+                            <p class="figma-subtitle">Digite seu CPF e senha para acessar sua conta.</p>
+
+                            <div class="figma-field">
+                                <label>CPF ou Matrícula</label>
+                                <input type="text" id="login-identificador" placeholder="000.000.000-00 ou matrícula">
+                            </div>
+
+                            <div class="figma-field">
+                                <label>Senha</label>
+                                <input type="password" id="login-senha" placeholder="••••••••" value="123456">
+                            </div>
+
+                            <button class="btn-orange-full" onclick="realizarLogin()">Entrar</button>
+
+                            <div class="auth-footer-links">
+                                <button class="link-muted" onclick="irParaTela('cadastro')">Não possui conta? <strong>Cadastre-se</strong></button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TELA 3: CADASTRO -->
+                    <section id="screen-cadastro" class="app-screen hidden">
+                        <div class="top-nav-simple">
+                            <button class="icon-btn" onclick="irParaTela('splash')" aria-label="Voltar">←</button>
+                            <span>Cadastro</span>
+                            <span class="nav-spacer"></span>
+                        </div>
+
+                        <div class="auth-body">
+                            <div class="figma-field">
+                                <label>Nome</label>
+                                <input type="text" id="cad-nome" placeholder="Digite seu nome completo">
+                            </div>
+
+                            <div class="figma-field">
+                                <label>Tipo de Vínculo</label>
+                                <select id="cad-beneficio">
+                                    <option value="PRAE">Estudante Habilitado PRAE (R$ 2,00)</option>
+                                    <option value="SUBSIDIO_50">Estudante / Servidor Subsidiado (R$ 12,00)</option>
+                                    <option value="EXTERNO">Comunidade Externa / Visitante (R$ 24,00)</option>
+                                </select>
+                            </div>
+
+                            <div class="figma-field">
+                                <label>CPF</label>
+                                <input type="text" id="cad-cpf" placeholder="Digite os 11 dígitos do seu CPF" maxlength="14">
+                            </div>
+
+                            <div class="figma-field">
+                                <div class="label-with-tag">
+                                    <label>Matrícula</label>
+                                    <span class="tag-opcional">Opcional se externo</span>
+                                </div>
+                                <input type="text" id="cad-matricula" placeholder="Digite sua matrícula">
+                            </div>
+
+                            <button class="btn-orange-full mt-12" onclick="realizarCadastro()">Cadastrar</button>
+                        </div>
+                    </section>
+
+                    <!-- TELA 4: HOME — "OLÁ! BOM APETITE." -->
+                    <section id="screen-home" class="app-screen with-bottom-nav hidden">
+                        <div class="home-header">
+                            <div>
+                                <h1 class="home-greeting">Olá! Bom apetite.</h1>
+                                <p class="home-user-sub" id="home-user-info">Visitante • Tarifa R$ 24,00</p>
+                            </div>
+                            <button class="avatar-circle" onclick="irParaTela('perfil')" title="Minha Conta" id="home-avatar-initials">RU</button>
+                        </div>
+
+                        <div id="home-offline-banner" class="offline-pill-banner hidden">
+                            <span>●</span> Você está offline — exibindo cardápio salvo no aparelho
+                        </div>
+
+                        <div class="section-row">
+                            <h2>Cardápio de hoje</h2>
+                            <button class="link-orange" onclick="irParaTela('cardapio')">Ver tudo ›</button>
+                        </div>
+
+                        <div class="segmented-control three-tabs">
+                            <button id="seg-cafe" onclick="alternarRefeicaoHome('CAFE')">Café</button>
+                            <button id="seg-almoco" class="active" onclick="alternarRefeicaoHome('ALMOCO')">Almoço</button>
+                            <button id="seg-jantar" onclick="alternarRefeicaoHome('JANTAR')">Janta</button>
+                        </div>
+
+                        <div class="meal-highlight-card" id="home-meal-card">
+                            <div class="meal-time-badge" id="home-meal-time">🕒 Almoço • 11h00 às 14h00</div>
+                            <h3 id="home-meal-title">Frango grelhado ao molho de ervas</h3>
+                            <p id="home-meal-desc">Arroz branco e integral, feijão carioca, farofa crocante, salada tropical e fruta da estação.</p>
+                            <div class="meal-veg-box" id="home-meal-veg">
+                                <span>🌱 Opção Vegetariana</span>
+                                <strong id="home-meal-veg-text">Moqueca de banana-da-terra com grão-de-bico</strong>
+                            </div>
+                            <div class="meal-meta-footer">
+                                <span id="home-meal-kcal">780 kcal • Equilibrado</span>
+                                <button class="btn-mini-orange" onclick="irParaCompraRefeicaoAtual()">Comprar ticket</button>
+                            </div>
+                        </div>
+
+                        <div class="section-row mt-16">
+                            <h2>Seu RU, mais perto</h2>
+                        </div>
+
+                        <button class="wallet-hero-banner" onclick="irParaTela('tickets')">
+                            <div class="wallet-hero-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <rect x="3" y="5" width="18" height="14" rx="3"/>
+                                    <path d="M3 10h18"/>
+                                    <circle cx="16" cy="14.5" r="1.5"/>
+                                </svg>
+                            </div>
+                            <div class="wallet-hero-text">
+                                <strong>Sua carteira digital</strong>
+                                <span>Veja seus tickets ativos e apresente o QR Code</span>
+                            </div>
+                            <span class="wallet-arrow">›</span>
+                        </button>
+
+                        <div class="quick-grid">
+                            <button class="quick-tile" onclick="abrirFeedbackAba('avaliar')">
+                                <span class="qt-icon soft-teal">★</span>
+                                <strong>Avaliar refeição</strong>
+                                <small>Criar, editar ou excluir</small>
+                            </button>
+                            <button class="quick-tile" onclick="abrirFeedbackAba('ouvidoria')">
+                                <span class="qt-icon soft-coral">!</span>
+                                <strong>Ouvidoria</strong>
+                                <small>Gerenciar seus relatos</small>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- TELA 5: CARDÁPIO COMPLETO -->
+                    <section id="screen-cardapio" class="app-screen with-bottom-nav hidden">
+                        <div class="top-nav-brand">
+                            <button class="icon-btn" onclick="irParaTela('home')">←</button>
+                            <span class="nav-brand-title">RUTH</span>
+                            <button class="avatar-circle sm" onclick="irParaTela('perfil')" id="cardapio-avatar">RU</button>
+                        </div>
+
+                        <div class="screen-pad">
+                            <div class="header-with-badges">
+                                <div>
+                                    <h1 class="figma-title">Cardápio</h1>
+                                    <p class="figma-subtitle">Veja os pratos do dia</p>
+                                </div>
+                                <div class="round-badges">
+                                    <span class="circle-badge orange" title="Refeições do dia">🍽</span>
+                                    <span class="circle-badge teal" title="Nutrição UESB">✓</span>
+                                </div>
+                            </div>
+
+                            <div class="segmented-control three-tabs mb-12">
+                                <button id="menu-tab-cafe" onclick="selecionarAbaCardapio('CAFE')">Café</button>
+                                <button id="menu-tab-almoco" class="active" onclick="selecionarAbaCardapio('ALMOCO')">Almoço</button>
+                                <button id="menu-tab-jantar" onclick="selecionarAbaCardapio('JANTAR')">Janta</button>
+                            </div>
+
+                            <div id="app-cache-status" class="cache-status-pill">Cardápio atualizado</div>
+
+                            <div id="app-cardapio-detalhe"></div>
+
+                            <p class="menu-caption">Confira os pratos do dia e os acompanhamentos disponíveis.</p>
+                        </div>
+                    </section>
+
+                    <!-- TELA 6: PAGAMENTO -->
+                    <section id="screen-pagamento" class="app-screen with-bottom-nav hidden">
+                        <div class="top-nav-brand">
+                            <button class="icon-btn" onclick="irParaTela('home')">←</button>
+                            <span class="nav-brand-title">Pagamento</span>
+                            <button class="avatar-circle sm" onclick="irParaTela('perfil')" id="pgto-avatar">RU</button>
+                        </div>
+
+                        <div class="screen-pad">
+                            <h2 class="section-label">Resumo do pedido</h2>
+
+                            <div class="order-summary-card">
+                                <div class="order-row">
+                                    <span>Refeição</span>
+                                    <select id="pgto-refeicao-select" class="inline-select">
+                                        <option value="CAFE">Café</option>
+                                        <option value="ALMOCO" selected>Almoço</option>
+                                        <option value="JANTAR">Janta</option>
+                                    </select>
+                                </div>
+                                <div class="order-row">
+                                    <span>Categoria</span>
+                                    <strong id="pgto-perfil-label">EXTERNO</strong>
+                                </div>
+                                <div class="order-row">
+                                    <span>Subtotal</span>
+                                    <span id="pgto-subtotal-label">R$ 24,00</span>
+                                </div>
+                                <div class="order-row total-row">
+                                    <span>Total</span>
+                                    <strong id="pgto-valor-total">R$ 24,00</strong>
+                                </div>
+                            </div>
+
+                            <h2 class="section-label mt-16">Forma de pagamento</h2>
+
+                            <div class="payment-methods">
+                                <label class="pay-method-card active" id="card-metodo-PIX" onclick="selecionarMetodoPgto('PIX')">
+                                    <div class="pm-icon pix">❖</div>
+                                    <div class="pm-info">
+                                        <strong>Pix</strong>
+                                        <small>Aprovação imediata • código válido por 10 min</small>
+                                    </div>
+                                    <span class="pm-radio">●</span>
+                                </label>
+
+                                <label class="pay-method-card" id="card-metodo-CREDITO" onclick="selecionarMetodoPgto('CREDITO')">
+                                    <div class="pm-icon card">💳</div>
+                                    <div class="pm-info">
+                                        <strong>Cartão de Crédito</strong>
+                                        <small>Pagamento rápido no aplicativo</small>
+                                    </div>
+                                    <span class="pm-radio">○</span>
+                                </label>
+
+                                <label class="pay-method-card" id="card-metodo-DEBITO" onclick="selecionarMetodoPgto('DEBITO')">
+                                    <div class="pm-icon card">💳</div>
+                                    <div class="pm-info">
+                                        <strong>Cartão de Débito</strong>
+                                        <small>Débito em conta</small>
+                                    </div>
+                                    <span class="pm-radio">○</span>
+                                </label>
+                            </div>
+
+                            <div id="app-checkout-box" class="checkout-live-box hidden">
+                                <div class="checkout-timer-row">
+                                    <span>Tempo restante para concluir:</span>
+                                    <strong id="app-timer-display">10:00</strong>
+                                </div>
+                                <div class="pix-code-mini" id="app-pix-code">00020126580014BR.GOV.BCB.PIX...</div>
+                                <div class="checkout-btn-pair">
+                                    <button class="btn-confirm-green" onclick="finalizarPagamentoApp(true)">Concluir pagamento</button>
+                                    <button class="btn-fail-red" onclick="finalizarPagamentoApp(false)">Cancelar</button>
+                                </div>
+                                <div id="app-tentativas-log" class="tentativas-mini"></div>
+                            </div>
+
+                            <button id="btn-gerar-pedido" class="btn-burnt-orange mt-16" onclick="iniciarPedidoApp()">
+                                Confirmar pagamento
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- TELA 7: CARTEIRA DIGITAL / MEUS TICKETS -->
+                    <section id="screen-tickets" class="app-screen with-bottom-nav hidden">
+                        <div class="top-nav-brand">
+                            <button class="icon-btn" onclick="irParaTela('home')">←</button>
+                            <span class="nav-brand-title">Carteira Digital</span>
+                            <button class="icon-btn" onclick="carregarTicketsApp()" title="Atualizar">↻</button>
+                        </div>
+
+                        <div class="screen-pad">
+                            <h1 class="figma-title">Meus Tickets</h1>
+                            <p class="figma-subtitle">Apresente o QR Code na entrada do restaurante</p>
+
+                            <div id="app-tickets-lista" class="wallet-tickets-list"></div>
+                        </div>
+                    </section>
+
+                    <!-- TELA 8: FEEDBACK COM CRUD COMPLETO (CRIAR, LISTAR, EDITAR E APAGAR) -->
+                    <section id="screen-feedback" class="app-screen with-bottom-nav hidden">
+                        <div class="top-nav-brand">
+                            <button class="icon-btn" onclick="irParaTela('home')">←</button>
+                            <span class="nav-brand-title">Feedback</span>
+                            <button class="avatar-circle sm" onclick="irParaTela('perfil')" id="fb-avatar">RU</button>
+                        </div>
+
+                        <div class="screen-pad">
+                            <div class="segmented-control mb-12">
+                                <button id="fb-tab-avaliar" class="active" onclick="abrirFeedbackAba('avaliar')">Avaliação</button>
+                                <button id="fb-tab-ouvidoria" onclick="abrirFeedbackAba('ouvidoria')">Ouvidoria</button>
+                            </div>
+
+                            <!-- ABA AVALIAÇÃO (CRUD COMPLETO) -->
+                            <div id="fb-pane-avaliar">
+                                <h1 class="figma-title">Como foi sua experiência?</h1>
+                                <p class="figma-subtitle">Crie, edite ou remova suas avaliações das refeições.</p>
+
+                                <div id="box-form-avaliacao" class="crud-form-box">
+                                    <div id="badge-edicao-avaliacao" class="editing-banner hidden">
+                                        <span id="texto-edicao-avaliacao">Editando avaliação</span>
+                                        <button type="button" onclick="cancelarEdicaoAvaliacao()">Cancelar</button>
+                                    </div>
+
+                                    <div class="figma-field">
+                                        <label>Refeição</label>
+                                        <select id="app-aval-refeicao">
+                                            <option value="CAFE">Café</option>
+                                            <option value="ALMOCO" selected>Almoço</option>
+                                            <option value="JANTAR">Janta</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="figma-field">
+                                        <label>Avalie sua visita</label>
+                                        <div class="star-rating-row" id="star-rating-row">
+                                            <button type="button" class="star-btn active" data-val="1" onclick="selecionarEstrela(1)">★</button>
+                                            <button type="button" class="star-btn active" data-val="2" onclick="selecionarEstrela(2)">★</button>
+                                            <button type="button" class="star-btn active" data-val="3" onclick="selecionarEstrela(3)">★</button>
+                                            <button type="button" class="star-btn active" data-val="4" onclick="selecionarEstrela(4)">★</button>
+                                            <button type="button" class="star-btn active" data-val="5" onclick="selecionarEstrela(5)">★</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="figma-field">
+                                        <label>O que você gostou ou não?</label>
+                                        <textarea id="app-aval-comentario" rows="3" placeholder="Conte como estava o sabor, a temperatura e o atendimento..."></textarea>
+                                    </div>
+
+                                    <div class="crud-submit-row">
+                                        <button id="btn-submit-avaliacao" class="btn-orange-full" onclick="salvarAvaliacaoApp()">
+                                            Enviar feedback
+                                        </button>
+                                        <button id="btn-cancel-avaliacao" class="btn-cancel-edit hidden" onclick="cancelarEdicaoAvaliacao()">
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="section-row mt-16">
+                                    <h2>Meus feedbacks enviados</h2>
+                                </div>
+                                <div id="app-minhas-avaliacoes" class="mini-history-list"></div>
+                            </div>
+
+                            <!-- ABA OUVIDORIA (CRUD COMPLETO) -->
+                            <div id="fb-pane-ouvidoria" class="hidden">
+                                <h1 class="figma-title">Ouvidoria</h1>
+                                <p class="figma-subtitle">Registre, edite ou exclua relatos sobre fila, atendimento e estrutura.</p>
+
+                                <div id="box-form-reclamacao" class="crud-form-box">
+                                    <div id="badge-edicao-reclamacao" class="editing-banner hidden">
+                                        <span id="texto-edicao-reclamacao">Editando relato</span>
+                                        <button type="button" onclick="cancelarEdicaoReclamacao()">Cancelar</button>
+                                    </div>
+
+                                    <div class="two-cols-mini">
+                                        <div class="figma-field">
+                                            <label>Data</label>
+                                            <input type="date" id="app-rec-data">
+                                        </div>
+                                        <div class="figma-field">
+                                            <label>Horário</label>
+                                            <input type="time" id="app-rec-hora">
+                                        </div>
+                                    </div>
+
+                                    <div class="figma-field">
+                                        <label>Foto ou Anexo (Opcional)</label>
+                                        <input type="text" id="app-rec-midia" placeholder="Ex: foto-fila.jpg">
+                                    </div>
+
+                                    <div class="figma-field">
+                                        <label>Descrição</label>
+                                        <textarea id="app-rec-desc" rows="3" placeholder="Descreva o ocorrido com detalhes..."></textarea>
+                                    </div>
+
+                                    <div class="crud-submit-row">
+                                        <button id="btn-submit-reclamacao" class="btn-orange-full" onclick="salvarReclamacaoApp()">
+                                            Enviar relato
+                                        </button>
+                                        <button id="btn-cancel-reclamacao" class="btn-cancel-edit hidden" onclick="cancelarEdicaoReclamacao()">
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="section-row mt-16">
+                                    <h2>Meus relatos enviados</h2>
+                                </div>
+                                <div id="app-minhas-reclamacoes" class="mini-history-list"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TELA 9: PERFIL DO USUÁRIO -->
+                    <section id="screen-perfil" class="app-screen with-bottom-nav hidden">
+                        <div class="top-nav-brand">
+                            <button class="icon-btn" onclick="irParaTela('home')">←</button>
+                            <span class="nav-brand-title">Minha Conta</span>
+                            <span class="nav-spacer"></span>
+                        </div>
+                        <div class="screen-pad">
+                            <div class="profile-card-box" id="app-profile-details">
+                                <p>Nenhum usuário conectado.</p>
+                            </div>
+                            <button class="btn-orange-full mt-16" onclick="fazerLogoutApp()">Sair da conta</button>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Barra de Navegação Inferior Fixa -->
+                <nav id="phone-bottom-nav" class="phone-bottom-nav hidden">
+                    <button class="bnav-item active" id="bnav-home" onclick="irParaTela('home')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+                        </svg>
+                        <span>Início</span>
+                    </button>
+                    <button class="bnav-item" id="bnav-cardapio" onclick="irParaTela('cardapio')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="3" width="16" height="18" rx="2"/>
+                            <path d="M8 7h8M8 11h8M8 15h5"/>
+                        </svg>
+                        <span>Cardápio</span>
+                    </button>
+                    <button class="bnav-item" id="bnav-pagamento" onclick="irParaTela('pagamento')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="6" width="18" height="12" rx="2"/>
+                            <path d="M3 10h18"/>
+                        </svg>
+                        <span>Comprar</span>
+                    </button>
+                    <button class="bnav-item" id="bnav-tickets" onclick="irParaTela('tickets')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7z"/>
+                        </svg>
+                        <span>Tickets</span>
+                    </button>
+                    <button class="bnav-item" id="bnav-feedback" onclick="irParaTela('feedback')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                        <span>Feedback</span>
+                    </button>
+                </nav>
+
+                <div class="phone-home-indicator"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
