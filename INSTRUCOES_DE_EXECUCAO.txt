@@ -1,0 +1,8 @@
+Certifique-se de estar com o java 25.
+
+No terminal, na raiz do programa, rode:
+./mvnw spring-boot:run
+(ctrl+c para encerrar)
+
+No navegador:
+http://localhost:8080/
