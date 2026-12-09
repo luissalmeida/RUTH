@@ -271,18 +271,25 @@ function selecionarAbaCardapio(tipo) {
 // ==========================================================
 async function realizarLogin() {
     const ident = document.getElementById('login-identificador').value.trim();
-    if (!ident) {
-        notificarApp('Informe seu CPF ou Matrícula.', 'erro');
+    const senha = document.getElementById('login-senha').value;
+
+    if (!ident || !senha) {
+        notificarApp('Informe seu CPF/Matrícula e sua senha.', 'erro');
         return;
     }
 
     try {
-        const resp = await fetch(`${API_BASE}/usuarios/login?identificador=${encodeURIComponent(ident)}`);
+        const resp = await fetch(`${API_BASE}/usuarios/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identificador: ident, senha })
+        });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.mensagem || 'Usuário não encontrado.');
+        if (!resp.ok) throw new Error(data.mensagem || 'CPF/Matrícula ou senha inválidos.');
 
         localStorage.setItem(SESSION_USER_KEY, JSON.stringify(data));
         aplicarUsuarioNaInterface(data.usuario, data.valorRefeicao);
+        document.getElementById('login-senha').value = '';
         notificarApp(`Olá, ${data.usuario.nome.split(' ')[0]}!`, 'sucesso');
         irParaTela('home');
     } catch (e) {
@@ -295,6 +302,17 @@ async function realizarCadastro() {
     const beneficio = document.getElementById('cad-beneficio').value;
     const cpfLimpo = document.getElementById('cad-cpf').value.replace(/\D/g, '');
     let matricula = document.getElementById('cad-matricula').value.trim();
+    const senha = document.getElementById('cad-senha').value;
+    const confirmarSenha = document.getElementById('cad-confirmar-senha').value;
+
+    if (!senha || senha.length < 6) {
+        notificarApp('A senha deve ter no mínimo 6 caracteres.', 'erro');
+        return;
+    }
+    if (senha !== confirmarSenha) {
+        notificarApp('As senhas digitadas não coincidem.', 'erro');
+        return;
+    }
 
     if (!matricula && beneficio === 'EXTERNO' && cpfLimpo.length === 11) {
         matricula = `EXT-${cpfLimpo}`;
@@ -304,18 +322,25 @@ async function realizarCadastro() {
         const resp = await fetch(`${API_BASE}/usuarios`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ nome, cpf: cpfLimpo, matricula, beneficio })
+            body: JSON.stringify({ nome, cpf: cpfLimpo, matricula, beneficio, senha })
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.mensagem || 'Erro ao cadastrar usuário.');
 
         notificarApp('Conta criada com sucesso!', 'sucesso');
         document.getElementById('login-identificador').value = data.cpf;
+        document.getElementById('login-senha').value = senha;
+
+        // Limpa campos sensíveis do cadastro
+        document.getElementById('cad-senha').value = '';
+        document.getElementById('cad-confirmar-senha').value = '';
+
         await realizarLogin();
     } catch (e) {
         notificarApp(e.message, 'erro');
     }
 }
+
 
 function aplicarUsuarioNaInterface(usuario, valorRefeicao) {
     usuarioAtual = usuario;
@@ -346,6 +371,7 @@ function fazerLogoutApp() {
     usuarioAtual = null;
     tarifaAtual = 24.00;
     localStorage.removeItem(SESSION_USER_KEY);
+    document.getElementById('login-senha').value = '';
     document.getElementById('home-user-info').textContent = 'Visitante • Tarifa R$ 24,00';
     document.getElementById('pgto-perfil-label').textContent = 'EXTERNO';
     document.getElementById('pgto-subtotal-label').textContent = 'R$ 24,00';

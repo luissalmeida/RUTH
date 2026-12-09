@@ -1,15 +1,17 @@
 package ruth.demo.service;
 
-import lombok.RequiredArgsConstructor;
+import java.math.BigDecimal;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
 import ruth.demo.dto.UsuarioRequest;
 import ruth.demo.exception.RecursoNaoEncontradoException;
 import ruth.demo.exception.RegraNegocioException;
 import ruth.demo.model.Usuario;
 import ruth.demo.repository.UsuarioRepository;
-
-import java.math.BigDecimal;
-import java.util.List;
+import ruth.demo.util.SenhaUtil;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +30,9 @@ public class UsuarioService {
         if (request.matricula() == null || request.matricula().isBlank()) {
             throw new RegraNegocioException("A matrícula é obrigatória.");
         }
+        if (request.senha() == null || request.senha().length() < 6) {
+            throw new RegraNegocioException("A senha é obrigatória e deve ter no mínimo 6 caracteres.");
+        }
         if (usuarioRepository.findByCpf(cpfLimpo).isPresent()) {
             throw new RegraNegocioException("Já existe um usuário cadastrado com este CPF.");
         }
@@ -42,8 +47,29 @@ public class UsuarioService {
         usuario.setCpf(cpfLimpo);
         usuario.setMatricula(request.matricula().trim());
         usuario.setBeneficio(beneficioNormalizado);
+        usuario.setSenha(SenhaUtil.gerarHash(request.senha()));
 
         return usuarioRepository.save(usuario);
+    }
+
+    public Usuario autenticar(String identificador, String senha) {
+        if (identificador == null || identificador.isBlank()) {
+            throw new RegraNegocioException("Informe seu CPF ou Matrícula.");
+        }
+        if (senha == null || senha.isBlank()) {
+            throw new RegraNegocioException("Informe sua senha.");
+        }
+
+        String limpo = identificador.trim();
+        Usuario usuario = usuarioRepository.findByCpf(limpo.replaceAll("\\D", ""))
+                .or(() -> usuarioRepository.findByMatricula(limpo))
+                .orElseThrow(() -> new RegraNegocioException("CPF/Matrícula ou senha inválidos."));
+
+        if (!SenhaUtil.verificar(senha, usuario.getSenha())) {
+            throw new RegraNegocioException("CPF/Matrícula ou senha inválidos.");
+        }
+
+        return usuario;
     }
 
     public List<Usuario> listarTodos() {
@@ -62,7 +88,6 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado para o identificador informado."));
     }
 
-    // Regra de Negócio RN-002: Preço adaptado ao perfil de benefício
     public BigDecimal calcularValorTicket(String beneficio) {
         if (beneficio == null) {
             return new BigDecimal("24.00");
